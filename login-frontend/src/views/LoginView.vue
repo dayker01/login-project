@@ -1,0 +1,51 @@
+<template>
+    <v-alert v-if="error" type="error">
+        {{ error }}
+    </v-alert>
+    <v-container class="fill-height d-flex align-center justify-center">
+        <v-card width="400">
+            <v-card-title>Welcome!</v-card-title>
+
+            <v-card-text>
+                <v-text-field v-model="email" label="Email" />
+                <v-text-field v-model="password" label="Password" type="password" />
+            </v-card-text>
+
+            <v-card-actions>
+                <v-btn color="primary" block @click="login">
+                    Login
+                </v-btn>
+            </v-card-actions>
+            <v-card-actions>
+                <v-btn variant="text" class="mt-2" @click="$router.push('/register')">
+                    Register
+                </v-btn>
+            </v-card-actions>
+        </v-card>
+    </v-container>
+</template>
+
+<script setup>
+import { ref } from 'vue'
+import api from '../services/api'
+import { useRouter } from 'vue-router'
+
+const router = useRouter()
+const email = ref('')
+const password = ref('')
+const error = ref(null)
+
+const login = async () => {
+    try {
+        const response = await api.post('/api/login', {
+            email: email.value,
+            password: password.value,
+        })
+
+        localStorage.setItem('token', response.data.token)
+        router.push('/me')
+    } catch (e) {
+        error.value = 'Login incorrecto'
+    }
+}
+</script>
