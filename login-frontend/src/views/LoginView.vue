@@ -27,25 +27,36 @@
 
 <script setup>
 import { ref } from 'vue'
-import api from '../services/api'
+// import api from '../services/api'
 import { useRouter } from 'vue-router'
+import { useAuthStore } from '../stores/auth'
 
+const authStore = useAuthStore()
 const router = useRouter()
 const email = ref('')
 const password = ref('')
 const error = ref(null)
 
 const login = async () => {
-    try {
-        const response = await api.post('/api/login', {
-            email: email.value,
-            password: password.value,
-        })
+    // SIN PINIA
+    // try {
+    //     const response = await api.post('/api/login', {
+    //         email: email.value,
+    //         password: password.value,
+    //     })
 
-        localStorage.setItem('token', response.data.token)
+    //     localStorage.setItem('token', response.data.token)
+    //     router.push('/me')
+    // } catch (e) {
+    //     error.value = 'Login incorrecto'
+    // }
+
+    // CON PINIA
+    try {
+        await authStore.login(email.value, password.value)
         router.push('/me')
     } catch (e) {
-        error.value = 'Login incorrecto'
+        error.value = authStore.error
     }
 }
 </script>

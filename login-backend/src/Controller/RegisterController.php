@@ -20,9 +20,15 @@ class RegisterController extends AbstractController
     ): JsonResponse {
         $data = json_decode($request->getContent(), true);
 
-        if (!isset($data['email'], $data['password'])) {
+        if (!isset(
+            $data['email'],
+            $data['password'],
+            $data['name'],
+            $data['lastname'],
+            $data['phone']
+        )) {
             return $this->json([
-                'message' => 'Email and password are required'
+                'message' => 'All fields are required'
             ], 400);
         }
 
@@ -42,6 +48,9 @@ class RegisterController extends AbstractController
         $user->setPassword(
             $passwordHasher->hashPassword($user, $data['password'])
         );
+        $user->setName($data['name']);
+        $user->setLastname($data['lastname']);
+        $user->setPhone($data['phone']);
 
         $em->persist($user);
         $em->flush();
