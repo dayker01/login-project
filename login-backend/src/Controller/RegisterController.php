@@ -9,6 +9,8 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Component\Mailer\MailerInterface;
+use Symfony\Component\Mime\Email;
 
 class RegisterController extends AbstractController
 {
@@ -16,7 +18,8 @@ class RegisterController extends AbstractController
     public function register(
         Request $request,
         EntityManagerInterface $em,
-        UserPasswordHasherInterface $passwordHasher
+        UserPasswordHasherInterface $passwordHasher,
+        MailerInterface $mailer
     ): JsonResponse {
         $data = json_decode($request->getContent(), true);
 
@@ -51,9 +54,35 @@ class RegisterController extends AbstractController
         $user->setName($data['name']);
         $user->setLastname($data['lastname']);
         $user->setPhone($data['phone']);
+        $user->setIsVerified(false);
+
+        $verificationCode = strtoupper(bin2hex(random_bytes(3)));
+        $user->setVerificationCode($verificationCode);
 
         $em->persist($user);
         $em->flush();
+
+        $email = (new Email())
+            ->from('noreply@learning.local')
+            ->to($user->getEmail())
+            ->subject('Verify your account')
+            ->html("
+            <h1>Verify your account</h1>
+
+            <p>Your verification code is:</p>
+
+            <h2>$verificationCode</h2>
+
+            <p>
+                Or click this link:
+            </p>
+
+            <a href='http://localhost:3000/verify-email?code=$verificationCode'>
+                Verify Account
+            </a>
+        ");
+
+        $mailer->send($email);
 
         return $this->json([
             'message' => 'User created successfully'

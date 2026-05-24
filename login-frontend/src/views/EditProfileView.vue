@@ -4,8 +4,14 @@
             <v-col cols="12" sm="8" md="4">
 
                 <v-card>
-                    <v-card-title>
-                        Edit Profile
+                    <v-card-title class="d-flex align-center">
+
+                        <v-btn icon="mdi-arrow-left" variant="text" @click="$router.back()" />
+
+                        <span class="ml-2">
+                            Edit Profile
+                        </span>
+
                     </v-card-title>
 
                     <v-card-text>
